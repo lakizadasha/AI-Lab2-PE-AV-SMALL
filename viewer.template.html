@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HowTo100M · Классификация спортивных видео</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172e37;--muted:#546870;--dim:#e0e6e5;--teal:#086760;--paper:#f4f6f5;--hot:#a74219}
+body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.45 Inter,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1150px,95%);margin:0 auto;padding:24px 6px 40px}
+nav,.line,.controls,.modes,.bars,.foot{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+nav,.line,.controls,.foot{justify-content:space-between}
+nav{border-bottom:1px solid #ccd7d5;padding-bottom:15px}
+.brand{font-size:14px;letter-spacing:.08em;font-weight:700;color:var(--teal);display:flex;align-items:center;gap:9px}
+small,.soft,.foot{font-size:13px;color:var(--muted)}
+h1,h2,p{margin:0}h1{font-size:clamp(23px,3vw,34px);line-height:1.26;letter-spacing:-.03em;font-weight:670}
+h2{font-size:20px;letter-spacing:-.02em}header{margin:21px 0 17px}
+header p{margin-top:5px;color:var(--muted)}
+button,input,select{font:inherit;color:inherit;background:white;border-radius:6px;border:1px solid #c9d5d3;padding:9px 13px}
+button,select{cursor:pointer}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #15978c;outline-offset:2px}
+button:hover{border-color:var(--teal)}
+.modes{gap:4px;padding:4px;border-radius:9px;background:#e2e8e7}
+.modes button{font-size:14px;border:0;background:transparent;font-weight:600;white-space:nowrap}
+.modes button[aria-pressed=true]{background:var(--ink);color:#fff}
+select{font-size:14px;padding-right:24px}
+.box{border-radius:12px;background:white;border:1px solid var(--dim);padding:19px 22px}
+.scores{margin:15px 0;display:grid;grid-template-columns:repeat(5,1fr);padding:14px 0}
+.stat{padding:0 20px;border-right:1px solid var(--dim)}
+.stat:last-child{border:0}.stat span{color:var(--muted);font-size:14px}
+.stat b{font-size:clamp(23px,2.4vw,30px);display:block;font-weight:650;letter-spacing:-.03em}
+.stat:first-child b{color:var(--teal)}
+.pair{display:grid;grid-template-columns:1.15fr 1fr;gap:15px}
+.pair p{margin:4px 0 13px}
+#matrix{display:grid;grid-template-columns:1.55fr repeat(3,1fr);gap:5px;align-items:stretch}
+#matrix span,#matrix label{display:flex;align-items:center;font-size:13px;line-height:1.22}
+#matrix label{justify-content:center;text-align:center;color:var(--muted)}
+#matrix button{height:45px;padding:3px;border:2px solid transparent;text-align:center;font-size:20px;font-weight:650;border-radius:5px}
+#matrix button:hover,#matrix button[aria-pressed=true]{border-color:#142a36;box-shadow:0 0 0 1px #fff inset}
+#matrix span{font-weight:550}
+#recall{display:grid;gap:15px;margin-top:16px}
+.track{height:9px;background:#e9eeee;border-radius:5px;overflow:hidden;margin-top:6px}.fill{height:100%;background:#167a72}
+#recall strong{font-size:16px;color:#0b6861}
+#recall .line{font-size:14px;gap:6px}
+#recall .line b{font-weight:560}
+#cases{margin-top:15px}
+#cases .line{margin-bottom:13px}
+input[type=search]{width:min(365px,100%);font-size:14px}
+input[type=checkbox]{accent-color:var(--teal)}
+.bars{gap:16px;font-size:14px}
+#clear{font-size:13px;padding:5px 9px;border-color:#bdd4d0;color:var(--teal)}
+#status{color:var(--muted);font-size:14px;font-weight:400}
+.scroller{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.34}
+td,th{text-align:left;vertical-align:middle;padding:10px 11px;border-bottom:1px solid #e6ebeb;white-space:nowrap}
+th{font-weight:550;color:#40565f;background:#f1f5f4}
+td:first-child{white-space:normal;min-width:220px;max-width:290px}
+td:last-child,th:last-child{text-align:right}
+tr:last-child td{border-bottom:0}
+td small{display:block;color:#65797f;margin-top:3px}
+tr[data-correct="true"] td:nth-child(4){color:var(--teal)}
+tr[data-correct="false"] td:nth-child(4){color:var(--hot);font-weight:600}
+.foot{margin-top:16px}.foot p{max-width:780px}
+@media(max-width:850px){.pair{grid-template-columns:1fr}.scores{grid-template-columns:repeat(3,1fr);row-gap:12px}.stat{padding:0 11px}.stat:nth-child(3){border:0}.box:not(.scores){padding:15px}.stat span{font-size:12px}.line,.controls{gap:9px}.modes button{font-size:13px;padding:8px}.stat b{font-size:22px}}
+@media(max-width:480px){main{width:99%}#matrix{grid-template-columns:1.2fr repeat(3,1fr);gap:3px}#matrix span,#matrix label{font-size:11px;overflow-wrap:anywhere;min-width:0}#matrix span{font-weight:400}#matrix button{font-size:17px;height:40px}.stat{padding:0 8px}#recall .line b{font-size:13px}.brand{font-size:12px}.stat b{font-size:20px}}
+</style>
+</head>
+<body>
+<main>
+<nav>
+<div class="brand"><svg aria-hidden="true" width="32" height="22" viewBox="0 0 32 22" fill="none" stroke="currentColor" stroke-width="2.9" stroke-linecap="round"><path d="M2 9v4M8 5v12M14 2v18M20 6v10M26 8v6M31 10v2"/></svg> HOWTO100M / SPORTS</div>
+<small>PE-AV Small &nbsp; · &nbsp; Лабораторная работа № 2 &nbsp; · &nbsp; Вариант 4</small>
+</nav>
+<header>
+<h1>Классификация спортивных видео</h1>
+<p id="intro"></p>
+</header>
+<div class="controls">
+<div class="modes" aria-label="Признаки">
+<button data-mode="joint" aria-pressed="true">Видео + звук</button>
+<button data-mode="video" aria-pressed="false">Видео</button>
+<button data-mode="audio" aria-pressed="false">Звук</button>
+<button data-mode="prior" aria-pressed="false">Частый класс</button>
+</div>
+<select id="fold" aria-label="Тестовая часть"><option value="0">Все 5 частей</option><option value="1">Тестовая часть 1</option><option value="2">Тестовая часть 2</option><option value="3">Тестовая часть 3</option><option value="4">Тестовая часть 4</option><option value="5">Тестовая часть 5</option></select>
+</div>
+<section class="box scores" id="scores" aria-label="Метрики" aria-live="polite"></section>
+<div class="pair">
+<section class="box">
+<h2>Матрица ошибок</h2>
+<p class="soft">Строки — разметка, столбцы — прогноз. Нажмите на ячейку, чтобы отобрать строки таблицы.</p>
+<div id="matrix"></div>
+</section>
+<section class="box">
+<h2>Полнота по категориям</h2>
+<p class="soft" id="accuracy"></p>
+<div id="recall"></div>
+</section>
+</div>
+<section class="box" id="cases">
+<div class="line"><h2>Прогнозы <span id="status"></span></h2>
+<div class="bars"><label><input id="errors" type="checkbox"> Только ошибки</label><input type="search" id="search" placeholder="Найти задачу или ID видео" aria-label="Поиск"><button id="clear" hidden>Сбросить</button></div></div>
+<div class="scroller"><table><thead><tr><th>Задача и ID видео</th><th>Часть</th><th>Разметка</th><th>Первый ответ</th><th>Второй ответ</th><th>Оценка первого</th></tr></thead><tbody id="rows"></tbody></table></div>
+</section>
+<div class="foot"><p>Для каждого ролика показан ответ модели, которая не обучалась на его задаче. Precision, Recall и F1 усреднены по трём классам. Поиск и выбор ячейки меняют только список прогнозов.</p><span>HowTo100M · PE-AV Small</span></div>
+</main>
+<script>
+const data=@@DATA@@;
+const names=['Индивидуальный спорт','Активный отдых','Командный спорт'];
+const short=['Индивид. спорт','Активный отдых','Командный спорт'];
+const id=s=>document.getElementById(s);
+const el=(tag,txt)=>{const a=document.createElement(tag);a.textContent=txt;return a;};
+const pct=x=>(x*100).toFixed(2).replace('.',',')+' %';
+const mean=a=>a.reduce((b,c)=>b+c,0)/a.length;
+const ratio=(a,b)=>b?a/b:0;
+const order=r=>[0,1,2].sort((a,b)=>r[mode][b]-r[mode][a]);
+let mode='joint', subset=data, cell=null;
+function refresh(){
+  subset=data.filter(r=>!+id('fold').value||r.fold===+id('fold').value);
+  let cm=Array.from({length:3},()=>[0,0,0]), hits=0, top=0;
+  for(const r of subset){
+    const rank=order(r);
+    cm[r.actual][rank[0]]++;
+    if(rank[0]===r.actual)hits++;
+    if(rank.indexOf(r.actual)<2)top++;
+  }
+  const sizes=cm.map(row=>row.reduce((a,b)=>a+b,0));
+  const prec=names.map((_,i)=>ratio(cm[i][i],cm.reduce((s,row)=>s+row[i],0)));
+  const rec=names.map((_,i)=>ratio(cm[i][i],sizes[i]));
+  const f1=rec.map((v,i)=>ratio(2*v*prec[i],v+prec[i]));
+  id('intro').textContent=subset.length+' видео  ·  '+new Set(subset.map(r=>r.task)).size+' '+(subset.length>50?'учебные задачи':'учебных задач')+'  ·  Разбиение по задачам';
+  id('scores').replaceChildren();
+  [['Accuracy',hits/subset.length],['Precision',mean(prec)],['Recall',mean(rec)],['F1-macro',mean(f1)],['Top-2',top/subset.length]].forEach(([title,x])=>{
+    let box=el('div','');box.className='stat';box.append(el('span',title),el('b',pct(x)));id('scores').append(box);
+  });
+  id('accuracy').textContent='Первый ответ верен для '+hits+' из '+subset.length+' видео. В двух лучших ответах — '+top+' из '+subset.length+'.';
+  id('matrix').replaceChildren(el('label',''));
+  for(let n of short)id('matrix').append(el('label',n));
+  id('recall').replaceChildren();
+  names.forEach((name,i)=>{
+    id('matrix').append(el('span',name));
+    cm[i].forEach((value,j)=>{
+      const b=el('button',value), f=ratio(value,sizes[i]);
+      b.style.background=i===j?'rgba(5,107,99,'+(.10+f*.9)+')':'rgba(217,118,55,'+(.06+f*.65)+')';
+      b.style.color=i===j&&f>.48?'white':'#152b36';
+      b.title=name+' → '+names[j]+', '+value;
+      b.setAttribute('aria-label',b.title);b.dataset.cell=i+','+j;
+      b.onclick=()=>{cell=cell===b.dataset.cell?null:b.dataset.cell;id('errors').checked=false;id('search').value='';showRows()};
+      id('matrix').append(b);
+    });
+    let group=el('div',''), line=el('div',''), track=el('div',''), fill=el('div','');
+    line.className='line';track.className='track';fill.className='fill';fill.style.width=rec[i]*100+'%';
+    let a=el('b',name+'  ');a.append(el('small','  '+cm[i][i]+' из '+sizes[i]));
+    line.append(a,el('strong',pct(rec[i])));track.append(fill);group.append(line,track);id('recall').append(group);
+  });
+  showRows();
+}
+function showRows(){
+  const q=id('search').value.trim().toLowerCase(),err=id('errors').checked;
+  document.querySelectorAll('#matrix button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.cell===cell)));
+  const shown=subset.filter(r=>(!cell||r.actual+','+order(r)[0]===cell)&&(!err||order(r)[0]!==r.actual)&&
+    [r.name,r.id,r.task,names[r.actual]].join(' ').toLowerCase().includes(q));
+  id('clear').hidden=!(cell||q||err);
+  id('status').textContent=' · '+shown.length+' из '+subset.length;
+  id('rows').replaceChildren();
+  for(let r of shown){
+    const rank=order(r), tr=el('tr','');
+    tr.dataset.correct=String(rank[0]===r.actual);
+    let task=el('td',r.name);task.append(el('small',r.id));
+    tr.append(task,el('td',r.fold),el('td',names[r.actual]),el('td',names[rank[0]]),el('td',names[rank[1]]),el('td',pct(r[mode][rank[0]])));
+    id('rows').append(tr);
+  }
+  if(!shown.length){let tr=el('tr',''),td=el('td','Нет совпадений');td.colSpan=6;tr.append(td);id('rows').append(tr)}
+}
+document.querySelectorAll('[data-mode]').forEach(btn=>btn.onclick=()=>{
+  mode=btn.dataset.mode;cell=null;
+  document.querySelectorAll('[data-mode]').forEach(x=>x.setAttribute('aria-pressed',String(btn===x)));
+  refresh();
+});
+id('fold').onchange=()=>{cell=null;refresh()};
+id('errors').onchange=()=>{cell=null;showRows()};
+id('search').oninput=showRows;
+id('clear').onclick=()=>{cell=null;id('errors').checked=false;id('search').value='';showRows()};
+refresh();
+</script>
+</body></html>
